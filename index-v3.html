@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OO火鍋店｜命定測驗導客・AI貼文工廠・再行銷名單</title>
+  <style>
+    :root {
+      --bg: #17120f; --bg-elev: #221a15; --card: #2a201a; --card-hover: #332720;
+      --border: #433228; --text: #f7efe8; --muted: #b9a697; --accent: #e0522b;
+      --accent-2: #f59e0b; --ok: #22c55e; --danger: #ef4444; --info: #38bdf8;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35); --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+      background:
+        radial-gradient(900px 500px at 10% -10%, rgba(224, 82, 43, 0.18), transparent 60%),
+        radial-gradient(700px 450px at 95% 0%, rgba(245, 158, 11, 0.14), transparent 60%),
+        var(--bg);
+      color: var(--text); line-height: 1.55; min-height: 100vh;
+    }
+    .container { max-width: 1120px; margin: 0 auto; padding: 16px 16px 72px; }
+    header {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(23, 18, 15, 0.92); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 1120px; margin: 0 auto; padding: 12px 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid; place-items: center; font-size: 20px;
+    }
+    .brand h1 { margin: 0; font-size: 1.08rem; }
+    .brand .sub { font-size: 0.78rem; color: var(--muted); }
+    .nav-tabs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .tab-btn {
+      border: 1px solid var(--border); background: var(--bg-elev); color: var(--text);
+      padding: 8px 14px; border-radius: 999px; cursor: pointer; font-size: 0.9rem; font-weight: 600;
+    }
+    .tab-btn.active { background: linear-gradient(135deg, var(--accent), #c8401e); border-color: transparent; color: #fff; }
+    .btn {
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      padding: 9px 14px; border-radius: 10px; cursor: pointer; font-size: 0.88rem; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+    }
+    .btn:hover { background: var(--card-hover); border-color: #6b5243; }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), #c8401e); border-color: transparent; color: #fff; }
+    .btn-amber { background: linear-gradient(135deg, #d97706, #b45309); border-color: transparent; color: #fff; }
+    .btn-info { background: linear-gradient(135deg, #0284c7, #0369a1); border-color: transparent; color: #fff; }
+    .btn-ok { background: linear-gradient(135deg, #16a34a, #15803d); border-color: transparent; color: #fff; }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; border-radius: 8px; }
+    .demo-banner {
+      margin: 14px 0 18px; padding: 10px 14px; border-radius: 12px;
+      background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fde68a; font-size: 0.86rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+    }
+    .section { display: none; }
+    .section.active { display: block; }
+    .panel {
+      background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px; margin-bottom: 18px; box-shadow: var(--shadow);
+    }
+    .panel-title { margin: 0 0 12px; font-size: 1.08rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    .muted { color: var(--muted); font-size: 0.86rem; }
+    .filter-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px;
+      border-radius: 999px; border: 1px solid var(--border); background: var(--card); cursor: pointer;
+    }
+    .chip.checked { border-color: var(--accent); background: rgba(224, 82, 43, 0.2); color: #ffd7c9; }
+    .quiz-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; }
+    .persona-card {
+      background: linear-gradient(145deg, #2d1d16, #1c1410);
+      border: 1px solid rgba(245, 158, 11, 0.45); border-radius: 14px; padding: 16px;
+    }
+    .persona-tag { display: inline-block; padding: 3px 10px; border-radius: 999px; background: rgba(245, 158, 11, 0.18); color: #fcd34d; font-size: 0.8rem; font-weight: 700; }
+    .persona-title { margin: 8px 0 6px; font-size: 1.35rem; color: #fff; }
+    .coupon-box {
+      margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+      background: rgba(34, 197, 94, 0.12); border: 1px dashed rgba(34, 197, 94, 0.55); color: #bbf7d0; font-size: 0.88rem;
+    }
+    #shareCanvas { width: 100%; border-radius: 12px; border: 1px solid var(--border); background: #140f0c; margin-top: 10px; }
+    .input-inline, select {
+      width: 100%; background: #140f0c; color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 12px; font-size: 0.9rem;
+    }
+    .note-box {
+      background: #140f0c; border: 1px dashed #6b5243; border-radius: 12px;
+      padding: 12px 14px; white-space: pre-wrap; margin: 10px 0 12px; font-size: 0.9rem;
+    }
+    .grid, .soup-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); gap: 12px; }
+    .item-card, .soup-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 13px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .item-card.avoid, .soup-card.avoid { border-color: rgba(239, 68, 68, 0.7); background: rgba(239, 68, 68, 0.08); }
+    .item-card.recommend, .soup-card.recommend { border-color: rgba(34, 197, 94, 0.5); }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .item-name { font-weight: 700; }
+    .badge { font-size: 0.74rem; padding: 2px 8px; border-radius: 999px; font-weight: 600; }
+    .badge-cat { background: rgba(255,255,255,0.06); color: var(--muted); border: 1px solid var(--border); }
+    .badge-up { background: rgba(239,68,68,0.16); color: #fca5a5; }
+    .badge-down { background: rgba(34,197,94,0.16); color: #86efac; }
+    .badge-flat { background: rgba(148,163,184,0.14); color: #cbd5e1; }
+    .badge-avoid { background: rgba(239,68,68,0.25); color: #fecaca; }
+    .badge-ok { background: rgba(34,197,94,0.18); color: #bbf7d0; }
+    .alt-tip { font-size: 0.8rem; color: #fecaca; background: rgba(239,68,68,0.1); border-radius: 8px; padding: 6px 8px; }
+    .cat-header { margin: 16px 0 10px; font-size: 0.96rem; color: var(--accent-2); border-left: 3px solid var(--accent); padding-left: 10px; }
+    .upload-box { border: 2px dashed var(--border); background: #140f0c; border-radius: 14px; padding: 16px; text-align: center; margin-bottom: 12px; }
+    #photoPreview { max-width: 100%; max-height: 220px; border-radius: 10px; margin-top: 10px; display: none; }
+    .table-wrap { overflow-x: auto; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 9px 11px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th { color: var(--accent-2); background: #1c1511; }
+    .summary-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .stat-tile { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .stat-tile .num { font-size: 1.35rem; font-weight: 800; color: #fcd34d; }
+    .stat-tile .lbl { font-size: 0.8rem; color: var(--muted); }
+    textarea { width: 100%; min-height: 130px; background: #140f0c; color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 12px; font-family: inherit; }
+    .tip-box { background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.35); color: #bae6fd; border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; font-size: 0.88rem; }
+    .warn-box { background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.4); color: #fecaca; border-radius: 12px; padding: 12px 14px; font-weight: 600; margin-bottom: 14px; }
+    .bar-list { display: flex; flex-direction: column; gap: 10px; }
+    .bar-row { display: grid; grid-template-columns: 165px 1fr 56px; align-items: center; gap: 12px; }
+    .bar-label { font-size: 0.88rem; font-weight: 600; text-align: right; }
+    .bar-track { height: 20px; background: #140f0c; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+    .bar-val { font-weight: 700; color: #fcd34d; }
+    .record-list { display: flex; flex-direction: column; gap: 10px; }
+    .record-item { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    .record-meta { font-size: 0.78rem; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+    .post-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    #toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: #1f1713; border: 1px solid var(--accent-2); color: #fff; padding: 10px 18px;
+      border-radius: 999px; font-weight: 600; opacity: 0; pointer-events: none; transition: all 0.22s ease; z-index: 100;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    @media (max-width: 820px) { .quiz-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) { .bar-row { grid-template-columns: 115px 1fr 46px; gap: 8px; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="logo">🍲</div>
+        <div>
+          <h1>OO火鍋店｜命定測驗導客・AI貼文・再行銷</h1>
+          <div class="sub">對外吸客＋後台對帳原型（客人視角隱藏成本價）</div>
+        </div>
+      </div>
+      <div class="nav-tabs" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="customer">命定測驗＆點餐</button>
+        <button type="button" class="tab-btn" data-tab="owner">AI進貨＆貼文工廠</button>
+        <button type="button" class="tab-btn" data-tab="stats">再行銷＆統計</button>
+        <button type="button" class="btn btn-sm" id="resetBtn">↺ 重置範例</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="demo-banner">
+      <span>⚠️ <strong>範例資料，實際以現場最新公告為準。</strong> 客人視角已隱藏進貨成本與漲跌；招待券僅作互動原型示範，核銷規則依門市公告。</span>
+      <span id="lastUpdated" style="color:#fcd34d;font-weight:600;"></span>
+    </div>
+
+    <!-- 分頁 1：命定測驗導客 + 避雷備註 + 下載限動圖導向 IG -->
+    <section id="tab-customer" class="section active">
+      <div class="panel">
+        <h2 class="panel-title">
+          <span>🎯 測出你的命定火鍋／挑食人設（發限動下次送肉片）</span>
+          <span class="muted">勾選避雷條件，自動生成 IG 限動分享卡與點餐備註</span>
+        </h2>
+        <div class="filter-row" id="filterRow">
+          <label class="chip"><input type="checkbox" value="noProcessed" /> 🚫 不吃加工/炸物豆製品</label>
+          <label class="chip"><input type="checkbox" value="noBeef" /> 🐄 不吃牛肉 / 重組肉</label>
+          <label class="chip"><input type="checkbox" value="noSpicy" /> 🌶️ 怕辣</label>
+          <label class="chip"><input type="checkbox" value="noRich" /> 🧈 怕膩</label>
+        </div>
+
+        <div class="quiz-grid">
+          <div>
+            <div class="persona-card">
+              <span class="persona-tag" id="personaBadge">命定鍋物人設</span>
+              <h3 class="persona-title" id="personaTitle">全能吃貨・百搭鍋王</h3>
+              <div class="muted" id="personaDesc">什麼都能吃、湯底容錯率最高，適合揪團開鍋。</div>
+              <div class="coupon-box" id="couponText">🎁 發限動＠_ph2.5_，下次來店消費送精選肉片一份（核銷碼：OO-FREE）。</div>
+            </div>
+
+            <div class="muted" style="margin-top:12px;">可直接複製貼到線上點餐備註：</div>
+            <div class="note-box" id="generatedNote">目前沒有勾選特殊避雷條件，可依個人喜好自由點餐。</div>
+
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button type="button" class="btn btn-primary" id="copyNoteBtn">📋 複製備註</button>
+              <button type="button" class="btn btn-ok" id="downloadCardBtn">🖼 下載限動圖並前往 IG</button>
+              <a class="btn btn-info" id="igFollowBtn" href="https://www.instagram.com/_ph2.5_/" target="_blank" rel="noopener noreferrer">📲 前往 IG 追蹤（@_ph2.5_）</a>
+              <button type="button" class="btn btn-amber" id="submitRecordBtn">📊 送出偏好到統計</button>
+              <button type="button" class="btn" id="clearFilterBtn">清除勾選</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="muted">IG / FB 限動分享卡預覽（可直接下載發限動）：</div>
+            <canvas id="shareCanvas" width="720" height="900"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel-title"><span>🥬 本週新鮮食材一覽（客人視角已隱藏進貨價）</span><span class="muted" id="menuCount"></span></h2>
+        <div id="menuContainer"></div>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel-title"><span>🍲 湯頭口感翻譯區（8 種招牌湯底）</span></h2>
+        <div class="soup-grid" id="soupContainer"></div>
+      </div>
+    </section>
+
+    <!-- 分頁 2：AI 進貨單識別 + 漲幅對帳 + 貼文工廠 -->
+    <section id="tab-owner" class="section">
+      <div class="panel">
+        <h2 class="panel-title"><span>📸 AI 進貨單識別＋自動寫 IG/FB/Google 商家貼文</span></h2>
+        <div class="tip-box">拍下送貨單 → 呼叫 AI 或點模擬辨識 → 後台自動算漲跌（不露給客人）＋ 一鍵生成可直接發佈的導客貼文。</div>
+        <div class="upload-box">
+          <input type="file" id="invoiceInput" accept="image/*" capture="environment" style="display:none;" />
+          <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;">
+            <button type="button" class="btn btn-primary" id="choosePhotoBtn">📷 拍照 / 上傳進貨單</button>
+            <button type="button" class="btn btn-info" id="mockAiBtn">✨ 模擬 AI 識別（含「水蓮（本週新進）」）</button>
+          </div>
+          <img id="photoPreview" alt="進貨單預覽" />
+          <div id="photoStatus" class="muted" style="margin-top:8px;"></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr auto;gap:10px;">
+          <input type="password" id="geminiKeyInput" class="input-inline" placeholder="選填：Gemini API Key（僅存於瀏覽器，啟用真實視覺辨識）" />
+          <button type="button" class="btn btn-amber" id="runRealAiBtn">🤖 用 AI 辨識這張照片</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel-title"><span>📣 一鍵複製導客貼文（IG / FB / Google 商家動態）</span></h2>
+        <div class="post-tabs" id="postChannelRow">
+          <button type="button" class="btn btn-sm btn-primary" data-channel="ig">IG 限動/貼文</button>
+          <button type="button" class="btn btn-sm" data-channel="gmaps">Google 商家動態</button>
+          <button type="button" class="btn btn-sm" data-channel="fb">在地 FB 社團</button>
+        </div>
+        <textarea id="generatedPost" spellcheck="false"></textarea>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
+          <button type="button" class="btn btn-amber" id="copyPostBtn">📋 複製貼文</button>
+          <button type="button" class="btn" id="regenPostBtn">🔄 重新套用最新進貨</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel-title"><span>📈 本次 vs 上次進貨漲幅統計（僅老闆後台可見）</span><span class="muted" id="ownerUpdatedLabel"></span></h2>
+        <div class="summary-cards" id="priceSummaryCards"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>品項名稱</th><th>分類</th><th>上次單價</th><th>本次單價</th><th>漲跌金額</th><th>漲跌幅</th><th>狀態</th></tr>
+            </thead>
+            <tbody id="priceTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel-title"><span>🛠 手動匯入 CSV / JSON</span></h2>
+        <textarea id="importTextarea" spellcheck="false"></textarea>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;">
+          <button type="button" class="btn btn-primary" id="applyImportBtn">✅ 套用並同步到客人視角</button>
+          <button type="button" class="btn" id="loadSampleBtn">📥 載入預設範例</button>
+          <button type="button" class="btn" id="exportJsonBtn">📤 匯出 JSON</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 分頁 3：再行銷分群 + 避雷統計 -->
+    <section id="tab-stats" class="section">
+      <div class="warn-box">⚠️ 防呆警語：僅供叫貨與回訪參考，需搭配實際銷量、毛利與菜商報價，避免誤殺熱銷品項。</div>
+
+      <div class="panel">
+        <h2 class="panel-title"><span>🎯 精準推播分群＆新品草稿</span></h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:10px;">
+          <select id="segmentSelect">
+            <option value="all">全部紀錄客人</option>
+            <option value="noBeef">不吃牛肉 / 重組肉族群</option>
+            <option value="noSpicy">怕辣族群</option>
+            <option value="noProcessed">不吃加工/炸物族群</option>
+            <option value="noRich">怕膩/清爽偏好族群</option>
+          </select>
+          <input type="text" id="newSoupInput" class="input-inline" value="新款濃郁雞白湯鍋" placeholder="輸入想推播的新鍋物或活動" />
+          <button type="button" class="btn btn-primary" id="genCampaignBtn">✉️ 產生推播文案</button>
+          <button type="button" class="btn btn-info" id="exportLeadsCsvBtn">📥 匯出紀錄 CSV</button>
+        </div>
+        <textarea id="campaignDraft" spellcheck="false"></textarea>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel-title"><span>📊 客人「不想吃／避雷」排行</span><span class="muted" id="totalNotesLabel"></span></h2>
+        <div class="bar-list" id="chartContainer"></div>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel-title">
+          <span>📝 最近挑食偏好紀錄</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-amber" id="addTestRecordBtn">＋ 新增一筆測試紀錄</button>
+            <button type="button" class="btn btn-sm btn-danger" id="clearRecordsBtn">🗑 清除測試紀錄</button>
+          </div>
+        </h2>
+        <div class="record-list" id="recordsContainer"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "oo_hotpot_growth_v3";
+    const IG_PROFILE_URL = "https://www.instagram.com/_ph2.5_/";
+    const DEFAULT_MENU = [
+      { name: "高山高麗菜", category: "原型蔬菜/菇類/根莖", price: 55, prevPrice: 45, tags: [] },
+      { name: "鮮脆金針菇", category: "原型蔬菜/菇類/根莖", price: 35, prevPrice: 35, tags: [] },
+      { name: "奶油白菜", category: "原型蔬菜/菇類/根莖", price: 45, prevPrice: 50, tags: [] },
+      { name: "台灣梅花豬", category: "原型肉品/海鮮", price: 140, prevPrice: 135, tags: [] },
+      { name: "美國雪花牛（原肉）", category: "原型肉品/海鮮", price: 185, prevPrice: 170, tags: ["beef", "rich"] },
+      { name: "板豆腐（非基改）", category: "豆製品/麵食/配料", price: 35, prevPrice: 35, tags: [] },
+      { name: "炸豆皮捲", category: "豆製品/麵食/配料", price: 45, prevPrice: 40, tags: ["processed", "rich"] }
+    ];
+    const MOCK_AI_SCAN_RESULT = [
+      { name: "水蓮（本週新進）", category: "原型蔬菜/菇類/根莖", price: 48, prevPrice: 50, tags: [] },
+      { name: "高山高麗菜", category: "原型蔬菜/菇類/根莖", price: 68, prevPrice: 55, tags: [] },
+      { name: "鮮脆金針菇", category: "原型蔬菜/菇類/根莖", price: 32, prevPrice: 35, tags: [] },
+      { name: "台灣梅花豬", category: "原型肉品/海鮮", price: 145, prevPrice: 140, tags: [] },
+      { name: "美國雪花牛（原肉）", category: "原型肉品/海鮮", price: 198, prevPrice: 185, tags: ["beef", "rich"] },
+      { name: "板豆腐（非基改）", category: "豆製品/麵食/配料", price: 35, prevPrice: 35, tags: [] },
+      { name: "炸豆皮捲", category: "豆製品/麵食/配料", price: 48, prevPrice: 45, tags: ["processed", "rich"] }
+    ];
+    const DEFAULT_RECORDS = [
+      { time: "2026/12/21 12:15", filters: ["noBeef", "noSpicy"], persona: "溫柔暖胃守護者", code: "OO-WARM", note: "【挑食防踩雷備註】不吃牛肉與重組肉；怕辣（避開辣味湯底與配料）。" },
+      { time: "2026/12/21 17:40", filters: ["noProcessed", "noRich"], persona: "零負擔湯底鑑賞家", code: "OO-LIGHT", note: "【挑食防踩雷備註】不吃加工或炸物類配料；怕膩（優先昆布柴魚鍋/元氣番茄鍋）。" }
+    ];
+    const SOUPS = [
+      { name: "昆布柴魚鍋", taste: "清爽甘甜高湯，尾韻乾淨。", fitFor: "怕膩、第一次來的客人", tags: [] },
+      { name: "元氣番茄鍋", taste: "酸甜開胃熟番茄湯底。", fitFor: "喜歡清爽微酸者", tags: [] },
+      { name: "剝皮辣椒鍋", taste: "溫潤微甘帶柔和微辣。", fitFor: "敢吃微辣者", tags: ["spicy"] },
+      { name: "招牌大骨鍋", taste: "古早味重熬高湯。", fitFor: "多人聚餐百搭", tags: [] },
+      { name: "台式沙茶鍋", taste: "爆香沙茶鹹香濃郁。", fitFor: "重口味愛好者", tags: ["rich"] },
+      { name: "醇香牛奶鍋", taste: "奶香滑順厚實。", fitFor: "不吃辣想吃濃郁者", tags: ["rich"] },
+      { name: "香麻紅湯鍋", taste: "麻香鮮辣、紅油足。", fitFor: "嗜辣老饕", tags: ["spicy", "rich"] },
+      { name: "台式麻奶鍋", taste: "麻辣麻香搭牛奶溫潤。", fitFor: "想吃辣怕太嗆者", tags: ["spicy", "rich"] }
+    ];
+    const FILTER_META = {
+      noProcessed: { label: "不吃加工/炸物豆製品", tag: "processed", note: "不吃加工或炸物類配料" },
+      noBeef: { label: "不吃牛肉 / 重組肉", tag: "beef", note: "不吃牛肉與重組肉" },
+      noSpicy: { label: "怕辣", tag: "spicy", note: "怕辣（避開辣味湯底與配料）" },
+      noRich: { label: "怕膩", tag: "rich", note: "怕膩（優先昆布柴魚鍋/元氣番茄鍋）" }
+    };
+    const CATEGORY_ORDER = ["原型蔬菜/菇類/根莖", "原型肉品/海鮮", "豆製品/麵食/配料"];
+
+    let state = loadState();
+    let activeFilters = new Set();
+    let activeChannel = "ig";
+    let uploadedImageBase64 = null;
+    let uploadedImageMime = "image/jpeg";
+
+    function formatNow() {
+      const d = new Date(), p = n => String(n).padStart(2, "0");
+      return `${d.getFullYear()}/${p(d.getMonth()+1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+    }
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) { const parsed = JSON.parse(raw); if (Array.isArray(parsed.menu)) return parsed; }
+      } catch (e) {}
+      return { menu: structuredClone(DEFAULT_MENU), records: structuredClone(DEFAULT_RECORDS), updatedAt: formatNow() };
+    }
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg; el.classList.add("show");
+      clearTimeout(showToast._t); showToast._t = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function getPersona() {
+      const f = activeFilters;
+      if (f.has("noProcessed") && f.has("noBeef")) return { title: "原肉清爽主義者", badge: "挑食零踩雷人設", gift: "台灣梅花豬肉片一份", code: "OO-MEAT", soup: "昆布柴魚鍋", desc: "絕不吃加工料與牛肉，只認原型好食材的懂吃派。" };
+      if (f.has("noBeef") && f.has("noSpicy")) return { title: "溫柔暖胃守護者", badge: "不辣不牛命定鍋", gift: "嫩雞腿或梅花豬肉片一份", code: "OO-WARM", soup: "元氣番茄鍋", desc: "怕辣又不吃牛，最需要一鍋清爽回甘又不踩雷的暖湯。" };
+      if (f.has("noRich")) return { title: "零負擔湯底鑑賞家", badge: "怕膩必看人設", gift: "低脂精選肉片一份", code: "OO-LIGHT", soup: "昆布柴魚鍋", desc: "討厭厚重油感，下鍋先看湯頭清不清爽。" };
+      if (f.has("noSpicy")) return { title: "微甜奶香安全牌", badge: "怕辣避雷人設", gift: "精選原肉肉片一份", code: "OO-MILD", soup: "醇香牛奶鍋", desc: "辣度零容忍，但超愛濃郁香氣與紮實配料。" };
+      if (f.size > 0) return { title: "精準避雷挑食鬼", badge: "客製化命定鍋", gift: "精選肉片一份", code: "OO-VIP", soup: "招牌大骨鍋", desc: "知道自己要什麼、不要什麼，點餐效率最高。" };
+      return { title: "全能吃貨・百搭鍋王", badge: "命定鍋物人設", gift: "精選肉片一份", code: "OO-FREE", soup: "台式麻奶鍋", desc: "什麼都能吃、容錯率最高，揪團開鍋最佳隊友。" };
+    }
+
+    function getAvoidReasons(tags = []) {
+      return [...activeFilters].filter(f => tags.includes(FILTER_META[f].tag)).map(f => FILTER_META[f].label);
+    }
+    function buildNoteText() {
+      if (!activeFilters.size) return "目前沒有勾選特殊避雷條件，可依個人喜好自由點餐。";
+      return `【挑食防踩雷備註】${[...activeFilters].map(f => FILTER_META[f].note).join("；")}。`;
+    }
+
+    function drawShareCard() {
+      const canvas = document.getElementById("shareCanvas");
+      const ctx = canvas.getContext("2d");
+      const p = getPersona();
+      const grad = ctx.createLinearGradient(0, 0, 720, 900);
+      grad.addColorStop(0, "#2b1610"); grad.addColorStop(0.55, "#19120e"); grad.addColorStop(1, "#3b1b11");
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, 720, 900);
+
+      ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 4;
+      ctx.strokeRect(32, 32, 656, 836);
+
+      ctx.fillStyle = "#fcd34d"; ctx.font = "bold 28px sans-serif";
+      ctx.fillText("OO火鍋店｜命定挑食測驗卡", 70, 105);
+
+      ctx.fillStyle = "#e0522b"; ctx.fillRect(70, 145, 240, 44);
+      ctx.fillStyle = "#fff"; ctx.font = "bold 22px sans-serif";
+      ctx.fillText(p.badge, 86, 175);
+
+      ctx.fillStyle = "#fff"; ctx.font = "bold 52px sans-serif";
+      ctx.fillText(p.title, 70, 275);
+
+      ctx.fillStyle = "#e5d5c8"; ctx.font = "28px sans-serif";
+      wrapCanvasText(ctx, p.desc, 70, 340, 580, 44);
+
+      ctx.fillStyle = "#241914"; ctx.fillRect(70, 470, 580, 190);
+      ctx.strokeStyle = "#6b5243"; ctx.lineWidth = 2; ctx.strokeRect(70, 470, 580, 190);
+      ctx.fillStyle = "#f59e0b"; ctx.font = "bold 24px sans-serif";
+      ctx.fillText(`命定推薦湯底：${p.soup}`, 100, 525);
+      ctx.fillStyle = "#86efac"; ctx.font = "bold 26px sans-serif";
+      wrapCanvasText(ctx, `發限動＠_ph2.5_，下次來店送 ${p.gift}`, 100, 578, 520, 38);
+
+      ctx.fillStyle = "#fcd34d"; ctx.font = "bold 26px monospace";
+      ctx.fillText(`核銷碼：${p.code}（下次消費出示）`, 70, 740);
+      ctx.fillStyle = "#b9a697"; ctx.font = "22px sans-serif";
+      ctx.fillText("截圖發 IG 限動＠_ph2.5_，揪朋友一起避雷開鍋！", 70, 808);
+    }
+
+    function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+      let line = "";
+      for (const ch of text) {
+        const test = line + ch;
+        if (ctx.measureText(test).width > maxWidth && line) {
+          ctx.fillText(line, x, y); line = ch; y += lineHeight;
+        } else line = test;
+      }
+      if (line) ctx.fillText(line, x, y);
+    }
+
+    function buildPostText(channel) {
+      const fresh = state.menu.find(i => i.name.includes("水蓮") || i.name.includes("新進")) || state.menu[0];
+      const downItem = state.menu.find(i => Number(i.price) < Number(i.prevPrice ?? i.price));
+      const itemName = fresh ? fresh.name : "高山高麗菜";
+      const promoLine = downItem ? `本週${downItem.name}批發降價，菜盤更澎湃！` : "嚴選原型食材，不靠加工料灌水！";
+      if (channel === "gmaps") {
+        return `【OO火鍋店・本週新鮮到貨】\n剛進貨「${itemName}」，${promoLine} 搭配 8 種湯頭口感翻譯，怕辣、怕膩、不吃牛都能先測再點。發限動標記＠_ph2.5_，下次來店消費送肉片一份！`;
+      }
+      if (channel === "fb") {
+        return `在地鍋友注意！今天剛到貨「${itemName}」🍲\n很多朋友問我們家湯底會不會辣、牛是不是重組肉，我們直接做了一個 10 秒挑食測驗，發限動標記下次來店消費送精選肉片！${promoLine}`;
+      }
+      return `今天剛到貨的「${itemName}」超脆🔥\n下鍋涮幾秒就清甜，怕踩雷先測你的命定火鍋人設！\n發限動＠_ph2.5_，下次來店消費送肉片一份👇\n#OO火鍋店 #挑食防踩雷 #原型食材 #火鍋控`;
+    }
+
+    function menuToCsv(menu) {
+      return menu.map(i => [i.name, i.category, i.price, i.prevPrice ?? i.price, (i.tags || []).join("|")].join(",")).join("\n");
+    }
+    function parseImportInput(text) {
+      const t = text.trim();
+      if (!t) throw new Error("匯入內容為空");
+      if (t.startsWith("[")) return JSON.parse(t);
+      return t.split(/\r?\n/).filter(Boolean).map(line => {
+        const [name, category, price, prevPrice, tags] = line.split(",").map(s => s.trim());
+        return { name, category: category || "原型蔬菜/菇類/根莖", price: Number(price), prevPrice: Number(prevPrice || price), tags: tags ? tags.split("|").filter(Boolean) : [] };
+      }).filter(i => i.name && !Number.isNaN(i.price));
+    }
+    function mergeWithPreviousPrices(newItems) {
+      const prevMap = Object.fromEntries(state.menu.map(i => [i.name, Number(i.price)]));
+      return newItems.map(i => ({
+        name: i.name, category: i.category || "原型蔬菜/菇類/根莖",
+        price: Number(i.price), prevPrice: i.prevPrice ?? prevMap[i.name] ?? Number(i.price),
+        tags: Array.isArray(i.tags) ? i.tags : []
+      }));
+    }
+
+    function renderAll() {
+      const p = getPersona();
+      document.getElementById("personaBadge").textContent = p.badge;
+      document.getElementById("personaTitle").textContent = p.title;
+      document.getElementById("personaDesc").textContent = p.desc;
+      document.getElementById("couponText").textContent = `🎁 發限動＠_ph2.5_，下次來店消費送 ${p.gift}（核銷碼：${p.code}）。`;
+      document.getElementById("generatedNote").textContent = buildNoteText();
+      drawShareCard();
+
+      document.getElementById("menuCount").textContent = `共 ${state.menu.length} 項本週食材`;
+      document.getElementById("lastUpdated").textContent = `食材更新：${state.updatedAt}`;
+      document.getElementById("ownerUpdatedLabel").textContent = `最後更新：${state.updatedAt}`;
+
+      const groups = {};
+      state.menu.forEach(i => (groups[i.category] = groups[i.category] || []).push(i));
+      const cats = [...new Set([...CATEGORY_ORDER, ...Object.keys(groups)])].filter(c => groups[c]);
+      document.getElementById("menuContainer").innerHTML = cats.map(cat => `
+        <h3 class="cat-header">${escapeHtml(cat)}</h3>
+        <div class="grid">${groups[cat].map(item => {
+          const reasons = getAvoidReasons(item.tags);
+          const isAvoid = reasons.length > 0, isRec = activeFilters.size > 0 && !isAvoid;
+          return `<div class="item-card ${isAvoid ? "avoid" : (isRec ? "recommend" : "")}">
+            <div class="card-top"><div class="item-name">${escapeHtml(item.name)}</div><span class="badge ${isAvoid ? "badge-avoid" : "badge-ok"}">${isAvoid ? "避雷" : (isRec ? "放心點" : "本週供應")}</span></div>
+            ${isAvoid ? `<div class="alt-tip">⚠️ 避雷（${reasons.join("、")}）</div>` : ""}
+          </div>`;
+        }).join("")}</div>
+      `).join("");
+
+      document.getElementById("soupContainer").innerHTML = SOUPS.map(s => {
+        const reasons = getAvoidReasons(s.tags), isAvoid = reasons.length > 0;
+        return `<div class="soup-card ${isAvoid ? "avoid" : ""}"><div class="card-top"><div class="item-name">${escapeHtml(s.name)}</div>${isAvoid ? `<span class="badge badge-avoid">避雷</span>` : ""}</div><div style="font-size:0.86rem;">${escapeHtml(s.taste)}</div><div class="muted">${escapeHtml(s.fitFor)}</div></div>`;
+      }).join("");
+
+      let up = 0, down = 0, flat = 0, sumPct = 0;
+      document.getElementById("priceTableBody").innerHTML = state.menu.map(i => {
+        const pr = Number(i.price), prev = Number(i.prevPrice ?? pr), diff = pr - prev, pct = prev ? (diff / prev) * 100 : 0;
+        sumPct += pct;
+        if (diff > 0) up++; else if (diff < 0) down++; else flat++;
+        return `<tr><td>${escapeHtml(i.name)}</td><td class="muted">${escapeHtml(i.category)}</td><td>$${prev}</td><td>$${pr}</td><td>${diff > 0 ? `+$${diff}` : diff}</td><td>${pct.toFixed(1)}%</td><td><span class="badge ${diff > 0 ? "badge-up" : (diff < 0 ? "badge-down" : "badge-flat")}">${diff > 0 ? "↑ 漲價" : (diff < 0 ? "↓ 降價" : "持平")}</span></td></tr>`;
+      }).join("");
+      const avg = state.menu.length ? (sumPct / state.menu.length).toFixed(1) : "0.0";
+      document.getElementById("priceSummaryCards").innerHTML = `
+        <div class="stat-tile"><div class="num">${up} 項</div><div class="lbl">本次漲價</div></div>
+        <div class="stat-tile"><div class="num">${down} 項</div><div class="lbl">本次降價</div></div>
+        <div class="stat-tile"><div class="num">${flat} 項</div><div class="lbl">持平</div></div>
+        <div class="stat-tile"><div class="num">${avg}%</div><div class="lbl">平均漲跌幅</div></div>
+      `;
+
+      document.getElementById("generatedPost").value = buildPostText(activeChannel);
+
+      const counts = { noProcessed: 0, noBeef: 0, noSpicy: 0, noRich: 0 };
+      state.records.forEach(r => (r.filters || []).forEach(f => counts[f] = (counts[f] || 0) + 1));
+      const max = Math.max(1, ...Object.values(counts));
+      document.getElementById("totalNotesLabel").textContent = `累計 ${state.records.length} 筆偏好紀錄`;
+      document.getElementById("chartContainer").innerHTML = Object.entries(counts).map(([k, v]) => `
+        <div class="bar-row"><div class="bar-label">${FILTER_META[k].label}</div><div class="bar-track"><div class="bar-fill" style="width:${(v/max)*100}%"></div></div><div class="bar-val">${v} 人</div></div>
+      `).join("");
+      document.getElementById("recordsContainer").innerHTML = state.records.slice(0, 12).map(r => `
+        <div class="record-item">
+          <div class="record-meta"><span>${escapeHtml(r.time)}</span><span>${escapeHtml(r.persona || "")}（${escapeHtml(r.code || "")}）</span></div>
+          <div style="font-size:0.9rem;">${escapeHtml(r.note)}</div>
+        </div>
+      `).join("") || `<div class="muted">尚無偏好紀錄</div>`;
+    }
+
+    // Events
+    document.querySelectorAll(".tab-btn").forEach(btn => btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+      document.querySelectorAll(".section").forEach(s => s.classList.toggle("active", s.id === "tab-" + btn.dataset.tab));
+    }));
+    document.querySelectorAll("#filterRow input").forEach(cb => cb.addEventListener("change", () => {
+      cb.parentElement.classList.toggle("checked", cb.checked);
+      cb.checked ? activeFilters.add(cb.value) : activeFilters.delete(cb.value);
+      renderAll();
+    }));
+    document.getElementById("clearFilterBtn").addEventListener("click", () => {
+      activeFilters.clear();
+      document.querySelectorAll("#filterRow input").forEach(cb => { cb.checked = false; cb.parentElement.classList.remove("checked"); });
+      renderAll();
+    });
+    document.getElementById("copyNoteBtn").addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(buildNoteText()); } catch (e) {}
+      showToast("已複製備註");
+    });
+    document.getElementById("downloadCardBtn").addEventListener("click", () => {
+      const a = document.createElement("a");
+      a.download = "oo-hotpot-quiz-card.png";
+      a.href = document.getElementById("shareCanvas").toDataURL("image/png");
+      a.click();
+
+      const win = window.open(IG_PROFILE_URL, "_blank", "noopener,noreferrer");
+      if (!win) {
+        showToast("已下載圖檔，請點旁邊「前往 IG 追蹤」開啟");
+      } else {
+        showToast("已下載限動圖並開啟 IG 頁面");
+      }
+    });
+    document.getElementById("submitRecordBtn").addEventListener("click", () => {
+      const p = getPersona();
+      state.records.unshift({ time: formatNow(), filters: [...activeFilters], persona: p.title, code: p.code, note: buildNoteText() });
+      saveState(); renderAll(); showToast("已送出偏好到統計區");
+    });
+
+    document.querySelectorAll("#postChannelRow button").forEach(btn => btn.addEventListener("click", () => {
+      activeChannel = btn.dataset.channel;
+      document.querySelectorAll("#postChannelRow button").forEach(b => b.classList.toggle("btn-primary", b === btn));
+      document.getElementById("generatedPost").value = buildPostText(activeChannel);
+    }));
+    document.getElementById("regenPostBtn").addEventListener("click", () => {
+      document.getElementById("generatedPost").value = buildPostText(activeChannel);
+      showToast("已套用最新進貨生成貼文");
+    });
+    document.getElementById("copyPostBtn").addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(document.getElementById("generatedPost").value); } catch (e) {}
+      showToast("已複製導客貼文");
+    });
+
+    document.getElementById("choosePhotoBtn").addEventListener("click", () => document.getElementById("invoiceInput").click());
+    document.getElementById("invoiceInput").addEventListener("change", e => {
+      const f = e.target.files[0]; if (!f) return;
+      uploadedImageMime = f.type || "image/jpeg";
+      const r = new FileReader();
+      r.onload = () => {
+        const img = document.getElementById("photoPreview");
+        img.src = r.result; img.style.display = "inline-block";
+        uploadedImageBase64 = r.result.split(",")[1];
+        document.getElementById("photoStatus").textContent = `已載入：${f.name}`;
+      };
+      r.readAsDataURL(f);
+    });
+    document.getElementById("mockAiBtn").addEventListener("click", () => {
+      state.menu = mergeWithPreviousPrices(MOCK_AI_SCAN_RESULT);
+      state.updatedAt = formatNow(); saveState();
+      document.getElementById("importTextarea").value = menuToCsv(state.menu);
+      document.getElementById("photoStatus").textContent = "✅ 模擬 AI 識別完成，已更新漲幅表與導客貼文";
+      renderAll(); showToast("模擬 AI 識別完成");
+    });
+    document.getElementById("runRealAiBtn").addEventListener("click", async () => {
+      const key = document.getElementById("geminiKeyInput").value.trim();
+      const statusEl = document.getElementById("photoStatus");
+      if (!uploadedImageBase64 || !key) return showToast("請先選照片並輸入 Gemini API Key");
+      statusEl.textContent = "⏳ AI 辨識中...";
+      try {
+        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [
+              { text: "請辨識進貨單食材與折合單價；分類限填：原型蔬菜/菇類/根莖、原型肉品/海鮮、豆製品/麵食/配料；tags 僅用 processed、beef、spicy、rich。" },
+              { inline_data: { mime_type: uploadedImageMime, data: uploadedImageBase64 } }
+            ] }],
+            generationConfig: {
+              responseMimeType: "application/json",
+              responseSchema: { type: "ARRAY", items: { type: "OBJECT", properties: { name: { type: "STRING" }, category: { type: "STRING" }, price: { type: "NUMBER" }, tags: { type: "ARRAY", items: { type: "STRING" } } }, required: ["name", "category", "price", "tags"] } }
+            }
+          })
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data?.error?.message || `API 錯誤（HTTP ${resp.status}）`);
+        const raw = (data?.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("").replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed) || !parsed.length) throw new Error("未辨識到品項");
+        state.menu = mergeWithPreviousPrices(parsed);
+        state.updatedAt = formatNow(); saveState();
+        document.getElementById("importTextarea").value = menuToCsv(state.menu);
+        statusEl.textContent = `✅ AI 辨識成功（${parsed.length} 項）`;
+        renderAll(); showToast("AI 辨識成功，已更新菜色與貼文");
+      } catch (err) { statusEl.textContent = "❌ " + err.message; showToast("辨識失敗，請看狀態說明"); }
+    });
+
+    document.getElementById("applyImportBtn").addEventListener("click", () => {
+      state.menu = parseImportInput(document.getElementById("importTextarea").value);
+      state.updatedAt = formatNow(); saveState(); renderAll(); showToast("已更新本週進貨");
+    });
+    document.getElementById("loadSampleBtn").addEventListener("click", () => { document.getElementById("importTextarea").value = menuToCsv(DEFAULT_MENU); showToast("已載入預設範例"); });
+    document.getElementById("exportJsonBtn").addEventListener("click", () => { document.getElementById("importTextarea").value = JSON.stringify(state.menu, null, 2); showToast("已匯出 JSON"); });
+
+    document.getElementById("genCampaignBtn").addEventListener("click", () => {
+      const seg = document.getElementById("segmentSelect").value;
+      const soup = document.getElementById("newSoupInput").value.trim() || "新款濃郁雞白湯鍋";
+      const matched = seg === "all" ? state.records : state.records.filter(r => (r.filters || []).includes(seg));
+      const label = seg === "all" ? "全部紀錄客人" : FILTER_META[seg]?.label || seg;
+      document.getElementById("campaignDraft").value = `【再行銷分群：${label}｜共 ${matched.length} 筆】\n嗨～上次幫你記下避雷偏好了！OO火鍋店推出「${soup}」，發限動標記下次來店消費送肉片一份，記得幫你避開不想吃的食材喔！`;
+      showToast(`已為 ${matched.length} 筆紀錄產生推播草稿`);
+    });
+    document.getElementById("exportLeadsCsvBtn").addEventListener("click", () => {
+      const csv = ["時間,人設,券碼,備註", ...state.records.map(r => [r.time, r.persona || "", r.code || "", `"${(r.note || "").replace(/"/g, '""')}"`].join(","))].join("\n");
+      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "oo-hotpot-records.csv"; a.click();
+      showToast("已匯出紀錄 CSV");
+    });
+    document.getElementById("addTestRecordBtn").addEventListener("click", () => {
+      const pool = Object.keys(FILTER_META), picked = pool.sort(() => 0.5 - Math.random()).slice(0, 2);
+      const p = getPersona();
+      state.records.unshift({ time: formatNow(), filters: picked, persona: p.title, code: p.code, note: `【挑食防踩雷備註】${picked.map(k => FILTER_META[k].note).join("；")}。` });
+      saveState(); renderAll(); showToast("已新增一筆測試紀錄");
+    });
+    document.getElementById("clearRecordsBtn").addEventListener("click", () => { state.records = []; saveState(); renderAll(); showToast("已清除測試紀錄"); });
+    document.getElementById("resetBtn").addEventListener("click", () => { localStorage.removeItem(STORAGE_KEY); state = loadState(); document.getElementById("importTextarea").value = menuToCsv(state.menu); renderAll(); showToast("已重置範例資料"); });
+
+    document.getElementById("importTextarea").value = menuToCsv(state.menu);
+    document.getElementById("campaignDraft").value = "選擇分群與新鍋名稱後，點擊「產生推播文案」即可一鍵整理回訪名單草稿。";
+    renderAll();
+  </script>
+</body>
+</html>
